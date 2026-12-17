@@ -39,7 +39,18 @@ final class NFCEMVReader: NSObject, ObservableObject, NFCTagReaderSessionDelegat
     }
 
     func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: Error) {
-        DispatchQueue.main.async { self.status = "Session ended: \(error.localizedDescription)" }
+        DispatchQueue.main.async {
+            let msg = error.localizedDescription.lowercased()
+            if msg.contains("entitlement") || msg.contains("not been granted") {
+                // Happens on the free-account build (EMVReader scheme). Expected.
+                self.status = "NFC reading needs a paid Apple Developer account. "
+                    + "Switch to the EMVReaderNFC scheme once enrolled."
+            } else if (error as NSError).code == 200 {
+                self.status = "Scan canceled."
+            } else {
+                self.status = "Session ended: \(error.localizedDescription)"
+            }
+        }
     }
 
     func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {

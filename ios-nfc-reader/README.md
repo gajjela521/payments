@@ -57,6 +57,21 @@ Then in Xcode:
 That's it. The AID allow-list, `NFCReaderUsageDescription`, bundle id and deployment
 target all live in `project.yml` as the single source of truth.
 
+### Two schemes (free vs. paid Apple account)
+
+NFC is a **paid Apple Developer Program ($99/yr)** entitlement — a free personal
+Apple ID cannot sign an app that uses it. So there are two schemes:
+
+| Scheme | Apple account | What it does |
+|---|---|---|
+| **EMVReader** | Free personal Apple ID works | Builds, installs, shows the full UI/architecture. The scan button reports that NFC needs a paid account. Use this to run and demo the code today. |
+| **EMVReaderNFC** | Requires paid Developer Program | Same code + the ISO7816 entitlement. Actually reads cards. |
+
+Pick the scheme in the toolbar (left of the device selector). On a free account,
+use **EMVReader**. After you enroll, switch to **EMVReaderNFC**, add the
+*Near Field Communication Tag Reading* capability if prompted, and it reads cards for
+real — no code changes.
+
 
 ## Files
 
