@@ -1,0 +1,13 @@
+# XcodeGen-generated — regenerate with `xcodegen generate`
+*.xcodeproj
+EMVReader/Info.plist
+EMVReader/EMVReader.entitlements
+
+# Xcode / build
+.DS_Store
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.swiftpm
+.swiftpm/

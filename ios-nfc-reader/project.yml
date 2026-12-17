@@ -1,0 +1,48 @@
+name: EMVReader
+options:
+  bundleIdPrefix: com.yourorg
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+targets:
+  EMVReader:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: EMVReader
+        excludes:
+          - "Info.plist"
+          - "EMVReader.entitlements"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yourorg.emvreader
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: EMVReader/Info.plist
+      properties:
+        CFBundleDisplayName: EMV Reader
+        NFCReaderUsageDescription: "Reads EMV card data for diagnostics on cards you own or are authorized to test."
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+    entitlements:
+      path: EMVReader/EMVReader.entitlements
+      properties:
+        com.apple.developer.nfc.readersession.iso7816.select-identifiers:
+          - "325041592E5359532E4444463031"  # 2PAY.SYS.DDF01 (PPSE)
+          - "A0000000031010"                # Visa
+          - "A0000000041010"                # Mastercard
+          - "A0000000250000"                # Amex
+          - "A0000001523010"                # Discover

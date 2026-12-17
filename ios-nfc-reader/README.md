@@ -37,23 +37,26 @@ The transaction-cryptogram path is modeled on the **issuer side** in the Java si
 (`/simulator`), where you hold both keys legitimately and can demonstrate the full
 verify-and-reject logic.
 
-## Setup in Xcode
+## Build & run (works right after clone)
 
-1. New iOS App (SwiftUI) target, then add the four files in `EMVReader/`.
-2. **Signing & Capabilities → + Near Field Communication Tag Reading.**
-3. `Info.plist`: add
-   - `NFCReaderUsageDescription` = "Reads EMV card data for diagnostics."
-4. Entitlements (`.entitlements`): add the ISO7816 AIDs you want to allow, e.g.
-   ```xml
-   <key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
-   <array>
-     <string>325041592E5359532E4444463031</string> <!-- 2PAY.SYS.DDF01 (PPSE) -->
-     <string>A0000000031010</string> <!-- Visa -->
-     <string>A0000000041010</string> <!-- Mastercard -->
-     <string>A0000000250000</string> <!-- Amex -->
-   </array>
-   ```
-5. **Run on a physical iPhone** (iPhone 7 or newer). The Simulator has no NFC radio.
+This uses [XcodeGen](https://github.com/yonaskolb/XcodeGen) so the `.xcodeproj` is
+generated from `project.yml` — no fragile checked-in project file, no manual wiring.
+
+```bash
+brew install xcodegen        # one time
+cd ios-nfc-reader
+make open                    # == xcodegen generate && open EMVReader.xcodeproj
+```
+
+Then in Xcode:
+1. Select your development team under **Signing & Capabilities** (automatic signing).
+   The NFC capability, entitlements and Info.plist are already generated from
+   `project.yml`.
+2. **Run on a physical iPhone** (iPhone 7 or newer). The Simulator has no NFC radio.
+
+That's it. The AID allow-list, `NFCReaderUsageDescription`, bundle id and deployment
+target all live in `project.yml` as the single source of truth.
+
 
 ## Files
 
@@ -64,6 +67,8 @@ verify-and-reject logic.
 | `NFCEMVReader.swift` | CoreNFC session, APDU flow (PPSE → SELECT → READ RECORD) |
 | `TLV.swift` | BER-TLV parser |
 | `EMVModels.swift` | Data model + hex/BCD helpers |
+| `project.yml` | XcodeGen spec — generates the Xcode project |
+| `Makefile` | `make open` to generate + open |
 
 ## Interview talking points this demonstrates
 
