@@ -51,42 +51,35 @@ cd android-nfc-reader
 Requirements: an Android phone with NFC (your Moto X Play / G series qualify),
 NFC turned on in Settings, Android 5.0+ (minSdk 21).
 
-## Files
+## Architecture
 
-| File | Role |
-|---|---|
-| `MainActivity.kt` | NFC reader-mode lifecycle + UI updates |
-| `EmvReader.kt` | ISO-DEP APDU flow (PPSE -> SELECT -> READ RECORD) + models |
-| `Tlv.kt` | BER-TLV parser |
-| `app/src/main/AndroidManifest.xml` | NFC permission + feature |
-| `app/build.gradle.kts` | Module build config |
+Layered, single-responsibility modules under `io.github.gajjela521.emvreader`:
 
-## Field decoders (expandable)
+| Package | Responsibility |
+|---------|----------------|
+| `util` | Reusable helpers: `HexUtils` (overloaded `toHex`, `fromHex`, `maskPan`), `Apdu` (command builder + status-word parsing) |
+| `emv` | `EmvReader` (serial APDU read), `Tlv` (BER-TLV parse + flatten), `EmvDecodingService` (concurrent field decode) |
+| `decode` | `EmvBitfieldDecoder` (AIP, AUC, TVR/IAC, CVM, CTQ/TTQ, service code) + `EmvTagDictionary` |
+| `ui` | `ExpandableSection`, `DecodedFieldRenderer` |
 
-`decode/EmvBitfieldDecoder.kt` turns raw EMV hex into human-readable statements —
-pure interpretation of data already read, no card interaction. It decodes AIP (82),
-AUC (9F07), TVR/IAC (95 / 9F0D-0F), CVM List (8E), CTQ (9F6C), TTQ (9F66), IAD (9F10),
-Service Code, and Form Factor. `decode/EmvTagDictionary.kt` names tags and marks each
-KEY (shown up front) or DETAIL (folded).
+### Concurrency model
 
-`ui/ExpandableSection.kt` + `ui/DecodedFieldRenderer.kt` render them so low-value
-tags stay collapsed — KEY fields show directly, DETAIL fields fold into a
-"Technical fields (N)" section, and any field with many values folds on its own.
+- **Card I/O is serial by protocol.** ISO 7816 allows one command to one card at a
+  time, so `EmvReader` reads sequentially — parallelising it would corrupt the
+  exchange.
+- **Decoding is parallel.** `EmvDecodingService` fans field decoding out across
+  `Dispatchers.Default` (CPU-bound, independent per field) and joins the results.
+- **UI stays responsive.** The read runs on `Dispatchers.IO` via `lifecycleScope`;
+  results post back to the main thread.
 
-Wiring (feed each TLV you parsed into the decoder, then render into any container):
+### Testing & quality
 
-```kotlin
-val decoded = parsedTlvs.mapNotNull { tlv ->
-    EmvBitfieldDecoder.decode(tlv.tag, tlv.value)
-}
-DecodedFieldRenderer.render(myLinearLayoutContainer, decoded)
+```bash
+./gradlew test     # JVM unit tests: HexUtils, Apdu, decoder, decoding service
+./gradlew detekt   # static analysis
 ```
 
-Unit tests: `./gradlew test` (JVM, no device) — see
-`app/src/test/.../EmvBitfieldDecoderTest.kt`.
-
-Change the `package io.github.gajjela521.emvreader...` line at the top of each file to match
-your app's package if it differs.
+Dependencies are pinned in `gradle/libs.versions.toml`; CI runs all of the above.
 
 ## Interview talking points this demonstrates
 

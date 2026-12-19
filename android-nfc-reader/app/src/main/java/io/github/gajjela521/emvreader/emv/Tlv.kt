@@ -10,6 +10,8 @@ class Tlv(
     val value: ByteArray,
     val children: MutableList<Tlv> = mutableListOf()
 ) {
+    val isConstructed: Boolean get() = children.isNotEmpty()
+
     companion object {
 
         fun parse(data: ByteArray): List<Tlv> {
@@ -17,14 +19,13 @@ class Tlv(
             var i = 0
             while (i < data.size) {
                 val b = data[i].toInt() and 0xFF
-                // Skip padding between templates.
-                if (b == 0x00 || b == 0xFF) { i++; continue }
+                if (b == 0x00 || b == 0xFF) { i++; continue }           // padding
 
                 // --- Tag (1 or more bytes) ---
                 val tagBytes = mutableListOf(b)
-                val constructed = (b and 0x20) != 0      // bit 6 set => has children
+                val constructed = (b and 0x20) != 0
                 i++
-                if ((b and 0x1F) == 0x1F) {              // multi-byte tag
+                if ((b and 0x1F) == 0x1F) {
                     while (i < data.size) {
                         val tb = data[i].toInt() and 0xFF
                         tagBytes.add(tb); i++
@@ -64,6 +65,16 @@ class Tlv(
                 find(tag, n.children)?.let { return it }
             }
             return null
+        }
+
+        /** Flatten a TLV tree to its primitive (leaf) nodes. */
+        fun flattenPrimitives(nodes: List<Tlv>): List<Tlv> {
+            val out = mutableListOf<Tlv>()
+            fun walk(ns: List<Tlv>) {
+                for (n in ns) if (n.isConstructed) walk(n.children) else out.add(n)
+            }
+            walk(nodes)
+            return out
         }
     }
 }

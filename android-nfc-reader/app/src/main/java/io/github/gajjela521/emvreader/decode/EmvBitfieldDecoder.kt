@@ -1,5 +1,7 @@
 package io.github.gajjela521.emvreader.decode
 
+import io.github.gajjela521.emvreader.util.HexUtils
+
 /**
  * Decodes EMV bitfields and coded values into human-readable statements.
  *
@@ -41,7 +43,7 @@ object EmvBitfieldDecoder {
         return DecodedField(
             tag = tag,
             name = EmvTagDictionary.name(tag),
-            rawHex = value.hex(),
+            rawHex = HexUtils.toHex(value, ' '),
             lines = lines,
             importance = EmvTagDictionary.importance(tag)
         )
@@ -239,7 +241,7 @@ object EmvBitfieldDecoder {
 
     // ---- Service Code (tag 5F30: 2 bytes BCD, 3 significant digits) ----
     fun decodeServiceCodeBytes(v: ByteArray): List<String> {
-        val hex = v.hex()
+        val hex = HexUtils.toHex(v)
         val digits = hex.filter { it.isDigit() }.takeLast(3)
         if (digits.length < 3) return listOf("(unreadable service code)")
         return decodeServiceCode(digits)
@@ -289,7 +291,7 @@ object EmvBitfieldDecoder {
             0x3 -> "Mobile phone/device"
             else -> "Form factor code 0x%X".format(ff)
         }
-        return listOf(factor, "Raw: ${v.hex()} (scheme-specific detail)")
+        return listOf(factor, "Raw: ${HexUtils.toHex(v, ' ')} (scheme-specific detail)")
     }
 
     // ---- helpers ----
@@ -303,4 +305,3 @@ object EmvBitfieldDecoder {
     }
 }
 
-fun ByteArray.hex(): String = joinToString(" ") { "%02X".format(it) }
