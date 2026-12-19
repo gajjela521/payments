@@ -60,6 +60,33 @@ NFC turned on in Settings, Android 5.0+ (minSdk 21).
 | `app/src/main/AndroidManifest.xml` | NFC permission + feature |
 | `app/build.gradle.kts` | Module build config |
 
+## Field decoders (expandable)
+
+`decode/EmvBitfieldDecoder.kt` turns raw EMV hex into human-readable statements —
+pure interpretation of data already read, no card interaction. It decodes AIP (82),
+AUC (9F07), TVR/IAC (95 / 9F0D-0F), CVM List (8E), CTQ (9F6C), TTQ (9F66), IAD (9F10),
+Service Code, and Form Factor. `decode/EmvTagDictionary.kt` names tags and marks each
+KEY (shown up front) or DETAIL (folded).
+
+`ui/ExpandableSection.kt` + `ui/DecodedFieldRenderer.kt` render them so low-value
+tags stay collapsed — KEY fields show directly, DETAIL fields fold into a
+"Technical fields (N)" section, and any field with many values folds on its own.
+
+Wiring (feed each TLV you parsed into the decoder, then render into any container):
+
+```kotlin
+val decoded = parsedTlvs.mapNotNull { tlv ->
+    EmvBitfieldDecoder.decode(tlv.tag, tlv.value)
+}
+DecodedFieldRenderer.render(myLinearLayoutContainer, decoded)
+```
+
+Unit tests: `./gradlew test` (JVM, no device) — see
+`app/src/test/.../EmvBitfieldDecoderTest.kt`.
+
+Change the `package com.yourorg.emvreader...` line at the top of each file to match
+your app's package if it differs.
+
 ## Interview talking points this demonstrates
 
 - The EMV application-selection handshake (PPSE, AID, records).
