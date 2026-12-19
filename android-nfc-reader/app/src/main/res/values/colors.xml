@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Apple iOS Light System Palette -->
+    <color name="bg_grouped">#F2F2F7</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_card_secondary">#F9F9FB</color>
+    <color name="bg_pill">#E5E5EA</color>
+    <color name="separator">#D1D1D6</color>
+    <color name="card_stroke">#E5E5EA</color>
+
+    <color name="text_primary">#1C1C1E</color>
+    <color name="text_secondary">#6E6E73</color>
+    <color name="text_tertiary">#8E8E93</color>
+
+    <color name="accent_blue">#007AFF</color>
+    <color name="accent_blue_soft">#1A007AFF</color>
+    <color name="accent_green">#34C759</color>
+    <color name="accent_green_soft">#1A34C759</color>
+    <color name="accent_amber">#FF9500</color>
+    <color name="accent_amber_soft">#1AFF9500</color>
+    <color name="accent_red">#FF3B30</color>
+    <color name="accent_red_soft">#1AFF3B30</color>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Apple iOS Dark System Palette -->
+    <color name="bg_grouped">#000000</color>
+    <color name="bg_card">#1C1C1E</color>
+    <color name="bg_card_secondary">#2C2C2E</color>
+    <color name="bg_pill">#2C2C2E</color>
+    <color name="separator">#38383A</color>
+    <color name="card_stroke">#2C2C2E</color>
+
+    <color name="text_primary">#F5F5F7</color>
+    <color name="text_secondary">#AEAEB2</color>
+    <color name="text_tertiary">#8E8E93</color>
+
+    <color name="accent_blue">#0A84FF</color>
+    <color name="accent_blue_soft">#260A84FF</color>
+    <color name="accent_green">#30D158</color>
+    <color name="accent_green_soft">#2630D158</color>
+    <color name="accent_amber">#FF9F0A</color>
+    <color name="accent_amber_soft">#26FF9F0A</color>
+    <color name="accent_red">#FF453A</color>
+    <color name="accent_red_soft">#26FF453A</color>
+</resources>

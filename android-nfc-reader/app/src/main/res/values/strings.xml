@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">EMV Reader</string>
+    <string name="subtitle">Contactless ISO-DEP Inspector</string>
+    <string name="hero_title_ready">Hold Card Near Back</string>
+    <string name="hero_body_ready">Place your contactless card against the back NFC antenna and hold steady for a moment.</string>
+    <string name="hero_title_reading">Reading Card…</string>
+    <string name="hero_body_reading">Keep the card steady while reading open static EMV records.</string>
+    <string name="hero_title_nfc_off">NFC Is Turned Off</string>
+    <string name="hero_body_nfc_off">Enable NFC in Android Settings to read contactless EMV cards.</string>
+    <string name="hero_title_no_nfc">NFC Not Available</string>
+    <string name="hero_body_no_nfc">This device does not include an NFC radio.</string>
 </resources>

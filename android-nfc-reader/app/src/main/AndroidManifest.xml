@@ -8,7 +8,7 @@
         android:allowBackup="true"
         android:label="EMV Reader"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+        android:theme="@style/Theme.EMVReader">
 
         <activity
             android:name=".MainActivity"

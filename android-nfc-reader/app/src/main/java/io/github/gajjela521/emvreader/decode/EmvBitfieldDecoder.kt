@@ -22,6 +22,7 @@ data class DecodedField(
     val importance: Importance
 )
 
+@Suppress("TooManyFunctions")
 object EmvBitfieldDecoder {
 
     /** Returns a decoded view of a tag, or null if there's no decoder for it. */
@@ -293,15 +294,14 @@ object EmvBitfieldDecoder {
         }
         return listOf(factor, "Raw: ${HexUtils.toHex(v, ' ')} (scheme-specific detail)")
     }
+}
 
-    // ---- helpers ----
-    private fun flags(b: Int, defs: List<Pair<Int, String>>): List<String> =
-        defs.filter { (b and it.first) != 0 }.map { it.second }
+private fun flags(b: Int, defs: List<Pair<Int, String>>): List<String> =
+    defs.filter { (b and it.first) != 0 }.map { it.second }
 
-    private fun beInt(v: ByteArray, off: Int, len: Int): Long {
-        var r = 0L
-        for (k in 0 until len) if (off + k < v.size) r = (r shl 8) or (v[off + k].toLong() and 0xFF)
-        return r
-    }
+private fun beInt(v: ByteArray, off: Int, len: Int): Long {
+    var r = 0L
+    for (k in 0 until len) if (off + k < v.size) r = (r shl 8) or (v[off + k].toLong() and 0xFF)
+    return r
 }
 
