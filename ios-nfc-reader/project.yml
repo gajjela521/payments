@@ -1,6 +1,6 @@
 name: EMVReader
 options:
-  bundleIdPrefix: com.yourorg
+  bundleIdPrefix: io.github.gajjela521
   deploymentTarget:
     iOS: "15.0"
   createIntermediateGroups: true
@@ -25,7 +25,7 @@ targets:
           - "*.entitlements"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yourorg.emvreader
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.gajjela521.emvreader
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
     info:
@@ -48,7 +48,7 @@ targets:
           - "*.entitlements"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yourorg.emvreader.nfc
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.gajjela521.emvreader.nfc
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
     info:

@@ -1,4 +1,4 @@
-package com.yourorg.emvreader
+package io.github.gajjela521.emvreader
 
 /**
  * Minimal BER-TLV parser for EMV data.

@@ -1,4 +1,4 @@
-package com.yourorg.emvreader
+package io.github.gajjela521.emvreader
 
 import android.nfc.NfcAdapter
 import android.nfc.Tag

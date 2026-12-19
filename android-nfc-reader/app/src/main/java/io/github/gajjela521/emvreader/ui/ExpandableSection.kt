@@ -1,4 +1,4 @@
-package com.yourorg.emvreader.ui
+package io.github.gajjela521.emvreader.ui
 
 import android.content.Context
 import android.graphics.Typeface

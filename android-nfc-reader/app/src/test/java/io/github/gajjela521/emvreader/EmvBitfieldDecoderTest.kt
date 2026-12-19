@@ -1,7 +1,7 @@
-package com.yourorg.emvreader
+package io.github.gajjela521.emvreader
 
-import com.yourorg.emvreader.decode.EmvBitfieldDecoder
-import com.yourorg.emvreader.decode.Importance
+import io.github.gajjela521.emvreader.decode.EmvBitfieldDecoder
+import io.github.gajjela521.emvreader.decode.Importance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

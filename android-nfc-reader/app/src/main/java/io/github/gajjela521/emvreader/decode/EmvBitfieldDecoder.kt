@@ -1,4 +1,4 @@
-package com.yourorg.emvreader.decode
+package io.github.gajjela521.emvreader.decode
 
 /**
  * Decodes EMV bitfields and coded values into human-readable statements.

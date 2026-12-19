@@ -84,7 +84,7 @@ DecodedFieldRenderer.render(myLinearLayoutContainer, decoded)
 Unit tests: `./gradlew test` (JVM, no device) — see
 `app/src/test/.../EmvBitfieldDecoderTest.kt`.
 
-Change the `package com.yourorg.emvreader...` line at the top of each file to match
+Change the `package io.github.gajjela521.emvreader...` line at the top of each file to match
 your app's package if it differs.
 
 ## Interview talking points this demonstrates

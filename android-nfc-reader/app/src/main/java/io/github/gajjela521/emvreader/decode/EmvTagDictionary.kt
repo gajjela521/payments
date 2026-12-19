@@ -1,4 +1,4 @@
-package com.yourorg.emvreader.decode
+package io.github.gajjela521.emvreader.decode
 
 /**
  * Names for common EMV tags and whether each is a "key" field (shown up front)

@@ -1,4 +1,4 @@
-package com.yourorg.emvreader.ui
+package io.github.gajjela521.emvreader.ui
 
 import android.content.Context
 import android.graphics.Typeface
@@ -6,8 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.yourorg.emvreader.decode.DecodedField
-import com.yourorg.emvreader.decode.Importance
+import io.github.gajjela521.emvreader.decode.DecodedField
+import io.github.gajjela521.emvreader.decode.Importance
 
 /**
  * Renders decoded EMV fields into a container:

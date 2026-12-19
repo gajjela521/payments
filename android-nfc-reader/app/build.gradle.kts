@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.yourorg.emvreader"
+    namespace = "io.github.gajjela521.emvreader"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.yourorg.emvreader"
+        applicationId = "io.github.gajjela521.emvreader"
         minSdk = 21
         targetSdk = 34
         versionCode = 1
