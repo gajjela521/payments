@@ -40,10 +40,11 @@ Easiest path:
 No signing setup required for debug builds — Android signs debug APKs with an
 auto-generated debug key.
 
-Command line (if you prefer, once Android Studio or a local Gradle has created the
-wrapper):
+Command line (the Gradle wrapper is committed, so this works right after clone):
 ```bash
 cd android-nfc-reader
+./gradlew test              # JVM unit tests
+./gradlew detekt            # static analysis
 ./gradlew installDebug      # builds + installs on the connected phone
 ```
 

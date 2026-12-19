@@ -1,0 +1,37 @@
+name: Android CI
+
+on:
+  push:
+    paths:
+      - "android-nfc-reader/**"
+      - ".github/workflows/android-ci.yml"
+  pull_request:
+    paths:
+      - "android-nfc-reader/**"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-nfc-reader
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Unit tests
+        run: ./gradlew test --no-daemon
+
+      - name: Static analysis (detekt)
+        run: ./gradlew detekt --no-daemon
+
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --no-daemon

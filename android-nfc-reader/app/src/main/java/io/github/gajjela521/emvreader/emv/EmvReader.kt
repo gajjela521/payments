@@ -1,4 +1,4 @@
-package io.github.gajjela521.emvreader
+package io.github.gajjela521.emvreader.emv
 
 import android.nfc.tech.IsoDep
 

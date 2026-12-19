@@ -3,6 +3,7 @@ package io.github.gajjela521.emvreader
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.IsoDep
+import io.github.gajjela521.emvreader.emv.EmvReader
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
