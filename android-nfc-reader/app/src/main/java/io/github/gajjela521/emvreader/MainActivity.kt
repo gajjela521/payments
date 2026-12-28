@@ -14,6 +14,7 @@ import io.github.gajjela521.emvreader.emv.CardInfo
 import io.github.gajjela521.emvreader.emv.EmvDecodingService
 import io.github.gajjela521.emvreader.emv.EmvReader
 import io.github.gajjela521.emvreader.ui.NfcWaveHeroView
+import io.github.gajjela521.emvreader.ui.OllamaUiController
 import io.github.gajjela521.emvreader.ui.SessionUiState
 import io.github.gajjela521.emvreader.ui.ViewRefs
 import io.github.gajjela521.emvreader.ui.applySystemInsets
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
         ui = ViewRefs(this)
         applySystemInsets(ui.rootContainer)
         wireActions()
+        OllamaUiController(this, state).bind()
 
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         refreshIdleState()
