@@ -13,6 +13,7 @@ import io.github.gajjela521.emvreader.decode.DecodedField
 import io.github.gajjela521.emvreader.emv.CardInfo
 import io.github.gajjela521.emvreader.emv.EmvDecodingService
 import io.github.gajjela521.emvreader.emv.EmvReader
+import io.github.gajjela521.emvreader.ui.AdvancedToolsController
 import io.github.gajjela521.emvreader.ui.NfcWaveHeroView
 import io.github.gajjela521.emvreader.ui.SessionUiState
 import io.github.gajjela521.emvreader.ui.ViewRefs
@@ -45,6 +46,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
     private val decodingService = EmvDecodingService()
     private var readJob: Job? = null
     private lateinit var ui: ViewRefs
+    private lateinit var advancedTools: AdvancedToolsController
     private val state = SessionUiState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +56,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
         ui = ViewRefs(this)
         applySystemInsets(ui.rootContainer)
         wireActions()
+        advancedTools = AdvancedToolsController(this, ui, state).also { it.bind() }
 
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         refreshIdleState()
@@ -111,6 +114,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
                 val decoded = decodingService.decode(info.tlvs)
                 mergeDecodedFields(info, decoded)
                 renderScanResult(this@MainActivity, ui, state, info, reader)
+                advancedTools.refresh()
             } catch (e: IOException) {
                 renderReadError(this@MainActivity, ui, state, e, reader)
             } catch (e: SecurityException) {
@@ -128,6 +132,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
             state.diffVisible = false
             ui.diffCard.visibility = View.GONE
             refreshIdleState()
+            advancedTools.refresh()
         }
         ui.btnTogglePanMask.setOnClickListener { togglePanMask(ui, state) }
         ui.btnComparePrev.setOnClickListener { toggleDiffView(ui, state) }

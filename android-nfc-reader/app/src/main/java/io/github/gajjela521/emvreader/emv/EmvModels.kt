@@ -95,6 +95,7 @@ data class CardInfo(
     var formFactor: String? = null,
     var iadHex: String? = null,
     var ctqHex: String? = null,
+    var txLogFormatHex: String? = null,
     var txLogRecords: MutableList<String> = mutableListOf(),
     var caPublicKeyIndex: String? = null,
     var issuerCertBytes: Int? = null,

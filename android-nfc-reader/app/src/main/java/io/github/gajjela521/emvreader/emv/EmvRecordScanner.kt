@@ -59,6 +59,10 @@ internal object EmvRecordScanner {
         }
         val logEntry = probeGetData(session, 0x9F, 0x4D, "GET LOG ENTRY (9F4D)", info)
         if (logEntry != null && logEntry.size >= 2) {
+            val logFormat = probeGetData(session, 0x9F, 0x4F, "GET LOG FORMAT (9F4F)", info)
+            if (logFormat != null && logFormat.isNotEmpty()) {
+                info.txLogFormatHex = HexUtils.toHex(logFormat)
+            }
             readTransactionLog(session, logEntry[0].toInt() and 0xFF, logEntry[1].toInt() and 0xFF, info)
         }
     }
