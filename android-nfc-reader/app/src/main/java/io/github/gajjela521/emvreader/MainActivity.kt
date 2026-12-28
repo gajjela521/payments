@@ -27,6 +27,7 @@ import io.github.gajjela521.emvreader.ui.showHeroStage
 import io.github.gajjela521.emvreader.ui.toggleDiffView
 import io.github.gajjela521.emvreader.ui.togglePanMask
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -42,6 +43,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
 
     private var nfcAdapter: NfcAdapter? = null
     private val decodingService = EmvDecodingService()
+    private var readJob: Job? = null
     private lateinit var ui: ViewRefs
     private val state = SessionUiState()
 
@@ -76,6 +78,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
     }
 
     override fun onTagDiscovered(tag: Tag) {
+        readJob?.cancel()
         val iso = IsoDep.get(tag)
         if (iso == null) {
             runOnUiThread {
@@ -87,7 +90,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
             return
         }
 
-        lifecycleScope.launch {
+        readJob = lifecycleScope.launch {
             state.hasScannedCard = false
             showHeroStage(this@MainActivity, ui, NfcWaveHeroView.State.READING, "● Reading…", R.color.accent_blue)
             ui.statusView.text = getString(R.string.hero_title_reading)
@@ -119,6 +122,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
     private fun wireActions() {
         ui.btnOpenNfcSettings.setOnClickListener { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }
         ui.btnReset.setOnClickListener {
+            readJob?.cancel()
             state.hasScannedCard = false
             state.currentCardInfo = null
             state.diffVisible = false
@@ -167,7 +171,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
     }
 }
 
-private fun mergeDecodedFields(info: CardInfo, decoded: List<DecodedField>) {
+internal fun mergeDecodedFields(info: CardInfo, decoded: List<DecodedField>) {
     val fallback = info.decodedFields.toList()
     info.decodedFields.clear()
     info.decodedFields.addAll(decoded)

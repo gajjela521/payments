@@ -33,6 +33,8 @@ class ApduTimingChartView @JvmOverloads constructor(
     }
     private val avgLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
+        val dp = resources.displayMetrics.density
+        pathEffect = DashPathEffect(floatArrayOf(5f * dp, 4f * dp), 0f)
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.MONOSPACE
@@ -82,7 +84,6 @@ class ApduTimingChartView @JvmOverloads constructor(
         val avgY = baselineY - ((avgMs.toFloat() / maxMs.toFloat()) * chartH).coerceIn(2f * dp, chartH)
         avgLinePaint.color = (blue and 0x00FFFFFF) or (0x88 shl 24)
         avgLinePaint.strokeWidth = 1.2f * dp
-        avgLinePaint.pathEffect = DashPathEffect(floatArrayOf(5f * dp, 4f * dp), 0f)
         canvas.drawLine(padL, avgY, width - padR, avgY, avgLinePaint)
 
         labelPaint.textSize = 9.5f * dp

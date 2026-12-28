@@ -47,6 +47,10 @@ class NfcWaveHeroView @JvmOverloads constructor(
     }
 
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var lastGlowColor = 0
+    private var lastGlowCx = -1f
+    private var lastGlowCy = -1f
+    private var lastGlowRadius = -1f
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
@@ -102,12 +106,20 @@ class NfcWaveHeroView @JvmOverloads constructor(
         // Soft ambient radial glow behind center emblem
         val glowAlpha = if (state == State.READING) 68 else 40
         val glowColor = (accent and 0x00FFFFFF) or (glowAlpha shl 24)
-        glowPaint.shader = RadialGradient(
-            cx, cy, maxRadius,
-            intArrayOf(glowColor, 0x00000000),
-            floatArrayOf(0.25f, 1f),
-            Shader.TileMode.CLAMP
-        )
+        val glowChanged = glowColor != lastGlowColor || maxRadius != lastGlowRadius
+        val centerChanged = cx != lastGlowCx || cy != lastGlowCy
+        if (glowChanged || centerChanged) {
+            lastGlowColor = glowColor
+            lastGlowCx = cx
+            lastGlowCy = cy
+            lastGlowRadius = maxRadius
+            glowPaint.shader = RadialGradient(
+                cx, cy, maxRadius,
+                intArrayOf(glowColor, 0x00000000),
+                floatArrayOf(0.25f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
         canvas.drawCircle(cx, cy, maxRadius, glowPaint)
 
         // Concentric pulsing RF rings (3 staggered waves)
