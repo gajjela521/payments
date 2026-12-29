@@ -4,12 +4,16 @@ import io.github.gajjela521.emvreader.emv.CardInfo
 
 /**
  * Structured summary of a card's Offline Data Authentication (ODA) tags and readiness.
+ *
+ * In EMV Book 2, the length of a certificate equals the *signing* key's modulus size:
+ * - Tag 90 (Issuer Public Key Cert) is signed by the CA -> gives the CA key size.
+ * - Tag 9F46 (ICC Public Key Cert) and Tag 93 (SSAD) are signed by the Issuer -> give the Issuer key size.
  */
 data class OdaReport(
     val supportedModes: List<String>,
     val caKeyIndex: String?,
-    val issuerKeyBits: Int?,
-    val iccKeyBits: Int?,
+    val caKeyBitsFromIssuerCert: Int?,
+    val issuerKeyBitsFromIccCert: Int?,
     val ssadBytes: Int?,
     val issuerExponent: String?,
     val iccExponent: String?,
@@ -52,8 +56,8 @@ object EmvOdaInspector {
         return OdaReport(
             supportedModes = modes,
             caKeyIndex = info.caPublicKeyIndex,
-            issuerKeyBits = info.issuerCertBytes?.times(8),
-            iccKeyBits = info.iccCertBytes?.times(8),
+            caKeyBitsFromIssuerCert = info.issuerCertBytes?.times(8),
+            issuerKeyBitsFromIccCert = (info.iccCertBytes ?: info.ssadBytes)?.times(8),
             ssadBytes = info.ssadBytes,
             issuerExponent = info.issuerExponent,
             iccExponent = info.iccExponent,
@@ -65,9 +69,10 @@ object EmvOdaInspector {
     }
 
     private fun detectModes(aipFlags: List<String>): List<String> = buildList {
-        if (aipFlags.any { it.contains("CDA", ignoreCase = true) }) add("CDA")
-        if (aipFlags.any { it.contains("DDA", ignoreCase = true) }) add("DDA")
-        if (aipFlags.any { it.contains("SDA", ignoreCase = true) }) add("SDA")
+        // Match leading token so "CDA (combined DDA/AC generation)" is not misclassified as DDA.
+        if (aipFlags.any { it.trim().startsWith("CDA", ignoreCase = true) }) add("CDA")
+        if (aipFlags.any { it.trim().startsWith("DDA", ignoreCase = true) }) add("DDA")
+        if (aipFlags.any { it.trim().startsWith("SDA", ignoreCase = true) }) add("SDA")
     }
 
     private fun checkTag(

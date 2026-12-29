@@ -130,6 +130,26 @@ object EmvForensicsEngine {
 
     fun audit(info: CardInfo): SecurityAuditReport {
         val findings = mutableListOf<Pair<String, String>>()
+        val hasCardData = info.aid != null ||
+            info.records.isNotEmpty() ||
+            info.discoveredTags.isNotEmpty() ||
+            info.pan != null
+        if (info.interrupted || !hasCardData) {
+            val reason = if (info.interrupted) {
+                "Read was interrupted before card exposure could be evaluated"
+            } else {
+                "No EMV application or record data returned"
+            }
+            findings.add("WARN" to reason)
+            return SecurityAuditReport(
+                privacyScore = 0,
+                postureLabel = "No Data",
+                authArchitecture = "Unknown (incomplete read)",
+                caAuthority = null,
+                findings = findings
+            )
+        }
+
         val score = 55 + evaluatePanExposure(info, findings) + evaluateNameExposure(info, findings)
         val authArch = inferAuthArchitecture(info)
         findings.add("INFO" to "Auth architecture: $authArch")
@@ -159,11 +179,16 @@ object EmvForensicsEngine {
         val idx = capki.removePrefix("0x").uppercase().padStart(2, '0')
         return when (rid) {
             "A000000003" -> when (idx) {
-                "92" -> "Visa Production CA #92 (2048-bit RSA, SHA-1/256)"
-                "94" -> "Visa Production CA #94 (1152-bit RSA)"
-                "95" -> "Visa Production CA #95 (1408-bit RSA)"
-                "96" -> "Visa Production CA #96 (1984-bit RSA)"
-                "97" -> "Visa Production CA #97 (2048-bit RSA)"
+                "01" -> "Visa Legacy CA #01 (1024-bit RSA)"
+                "07" -> "Visa Production CA #07 (1152-bit RSA)"
+                "08" -> "Visa Production CA #08 (1408-bit RSA)"
+                "09" -> "Visa Production CA #09 (1984-bit RSA)"
+                "10" -> "Visa Transit CA #10 (1536-bit RSA)"
+                "92" -> "Visa Test CA #92 (1408-bit RSA)"
+                "94" -> "Visa Test CA #94 (1984-bit RSA)"
+                "95" -> "Visa Test CA #95 (1152-bit RSA)"
+                "96" -> "Visa Test CA #96 (1024-bit RSA)"
+                "97" -> "Visa Test CA #97 (768-bit RSA)"
                 else -> "Visa CA Index 0x$idx"
             }
             "A000000004" -> when (idx) {
@@ -279,8 +304,12 @@ private fun evaluatePanExposure(info: CardInfo, findings: MutableList<Pair<Strin
             25
         }
         info.panSourceTag?.startsWith("57") == true -> {
-            findings.add("INFO" to "PAN exposed via Track 2 (${info.panSourceTag})")
-            5
+            findings.add("WARN" to "PAN, expiry, and service code exposed via Track 2 (${info.panSourceTag})")
+            -18
+        }
+        info.track2Hex != null -> {
+            findings.add("WARN" to "Application PAN (${info.panSourceTag}) and Track 2 (57) readable over NFC")
+            -18
         }
         else -> {
             findings.add("WARN" to "Application PAN readable via Tag ${info.panSourceTag}")
@@ -306,9 +335,9 @@ private fun evaluateNameExposure(info: CardInfo, findings: MutableList<Pair<Stri
 
 private fun inferAuthArchitecture(info: CardInfo): String = when {
     info.iccCertBytes != null && info.issuerCertBytes != null ->
-        "DDA / CDA Capable (${info.iccCertBytes!! * 8}-bit ICC RSA)"
+        "DDA / CDA Capable (${info.issuerCertBytes!! * 8}-bit CA · ${info.iccCertBytes!! * 8}-bit Issuer RSA)"
     info.ssadBytes != null && info.issuerCertBytes != null ->
-        "SDA Capable (${info.issuerCertBytes!! * 8}-bit Issuer RSA)"
+        "SDA Capable (${info.issuerCertBytes!! * 8}-bit CA · ${info.ssadBytes!! * 8}-bit Issuer RSA)"
     info.aipFlags.isNotEmpty() -> info.aipFlags.joinToString(" · ")
     info.pdolItems.isNotEmpty() ->
         "Online / qVSDC / M/Chip Dynamic Flow (PDOL ${info.pdolItems.size} fields)"

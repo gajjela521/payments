@@ -250,9 +250,9 @@ private fun appendPkiAndLogs(
 ) {
     val pkiParts = buildList {
         info.caPublicKeyIndex?.let { add("CA Key $it") }
-        info.issuerCertBytes?.let { add("Issuer Cert ${it}B (${it * 8}-bit)") }
-        info.iccCertBytes?.let { add("ICC Cert ${it}B (${it * 8}-bit)") }
-        info.ssadBytes?.let { add("SSAD ${it}B") }
+        info.issuerCertBytes?.let { add("Issuer Cert ${it}B (CA key ${it * 8}-bit)") }
+        info.iccCertBytes?.let { add("ICC Cert ${it}B (Issuer key ${it * 8}-bit)") }
+        info.ssadBytes?.let { add("SSAD ${it}B (Issuer key ${it * 8}-bit)") }
     }
     if (pkiParts.isNotEmpty()) appendKvLine(sb, "Offline PKI", pkiParts.joinToString(" · "), primary, secondary)
     val dyn = listOfNotNull(info.iadHex?.let { "IAD=$it" }, info.ctqHex?.let { "CTQ=$it" })
