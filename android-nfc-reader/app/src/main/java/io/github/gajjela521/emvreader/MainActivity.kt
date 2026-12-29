@@ -14,7 +14,6 @@ import io.github.gajjela521.emvreader.emv.CardInfo
 import io.github.gajjela521.emvreader.emv.EmvDecodingService
 import io.github.gajjela521.emvreader.emv.EmvReader
 import io.github.gajjela521.emvreader.ui.AdvancedToolsController
-import io.github.gajjela521.emvreader.ui.FobInspectorActivity
 import io.github.gajjela521.emvreader.ui.NfcWaveHeroView
 import io.github.gajjela521.emvreader.ui.SessionUiState
 import io.github.gajjela521.emvreader.ui.ViewRefs
@@ -127,7 +126,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
 
     private fun wireActions() {
         ui.btnOpenNfcSettings.setOnClickListener { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }
-        ui.btnOpenFobInspector.setOnClickListener { startActivity(Intent(this, FobInspectorActivity::class.java)) }
+        ui.btnBackHome.setOnClickListener { finish() }
         ui.btnReset.setOnClickListener {
             readJob?.cancel()
             state.hasScannedCard = false

@@ -11,7 +11,7 @@
         android:theme="@style/Theme.EMVReader">
 
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -20,9 +20,15 @@
         </activity>
 
         <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:label="@string/home_card_title"
+            android:parentActivityName=".ui.HomeActivity" />
+
+        <activity
             android:name=".ui.FobInspectorActivity"
             android:exported="false"
             android:label="@string/fob_title"
-            android:parentActivityName=".MainActivity" />
+            android:parentActivityName=".ui.HomeActivity" />
     </application>
 </manifest>

@@ -31,7 +31,7 @@ Use it on **cards you own or are authorized to test.**
 
 ## Fob Inspector
 
-Open **Fob Inspector** from the home screen and tap an access fob or card to see:
+The app opens on a choice of **Card Reader** or **Fob Inspector**. Choose Fob Inspector and tap an access fob or card to see:
 
 - its chip family (MIFARE Classic, DESFire EV0-EV3, Plus, Ultralight, NTAG, ISO 15693, FeliCa)
   and how certain the identification is;

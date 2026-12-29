@@ -36,7 +36,7 @@ internal class ViewRefs(activity: AppCompatActivity) {
     val statusView: TextView = activity.findViewById(R.id.status)
     val statusDetailView: TextView = activity.findViewById(R.id.statusDetail)
     val btnOpenNfcSettings: MaterialButton = activity.findViewById(R.id.btnOpenNfcSettings)
-    val btnOpenFobInspector: MaterialButton = activity.findViewById(R.id.btnOpenFobInspector)
+    val btnBackHome: TextView = activity.findViewById(R.id.btnBackHome)
 
     val sessionHistoryScroll: HorizontalScrollView = activity.findViewById<HorizontalScrollView>(
         R.id.sessionHistoryScroll

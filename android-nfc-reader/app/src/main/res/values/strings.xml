@@ -10,9 +10,13 @@
     <string name="hero_title_no_nfc">NFC Not Available</string>
     <string name="hero_body_no_nfc">This device does not include an NFC radio.</string>
 
+    <string name="home_subtitle">What do you want to scan?</string>
+    <string name="home_back">‹ Home</string>
+    <string name="home_card_title">Card Reader</string>
+    <string name="home_card_body">Read and decode a contactless bank card you own.</string>
+    <string name="home_fob_body">Identify a door fob or access card and check its chip strength.</string>
     <string name="fob_title">Fob Inspector</string>
     <string name="fob_subtitle">Identify access fobs and cards</string>
-    <string name="fob_back">‹ Card reader</string>
     <string name="fob_ready_title">Hold Fob Near Back</string>
     <string name="fob_ready_body">Nothing happens? Older 125 kHz fobs cannot be read by any phone.</string>
     <string name="fob_scanned_title">Fob Identified</string>
