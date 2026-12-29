@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">EMV Reader</string>
+    <string name="app_name">gflash</string>
     <string name="subtitle">Contactless ISO-DEP Inspector</string>
     <string name="hero_title_ready">Hold Card Near Back</string>
     <string name="hero_body_ready">Place your contactless card against the back NFC antenna and hold steady for a moment.</string>
