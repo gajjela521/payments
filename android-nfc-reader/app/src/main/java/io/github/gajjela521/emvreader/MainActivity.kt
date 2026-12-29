@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
         ui = ViewRefs(this)
         applySystemInsets(ui.rootContainer)
         wireActions()
-        advancedTools = AdvancedToolsController(this, ui, state).also { it.bind() }
+        advancedTools = AdvancedToolsController(this, state).also { it.bind() }
 
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         refreshIdleState()
@@ -101,12 +101,13 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
             ui.btnOpenNfcSettings.visibility = View.GONE
 
             val reader = EmvReader()
+            val preferredAid = advancedTools.selectedAidHex()
             try {
                 val info = withContext(Dispatchers.IO) {
                     try {
                         iso.connect()
                         iso.timeout = READER_TIMEOUT_MS
-                        reader.read(iso, tag)
+                        reader.read(iso, tag, preferredAid)
                     } finally {
                         closeQuietly(iso)
                     }
@@ -114,7 +115,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
                 val decoded = decodingService.decode(info.tlvs)
                 mergeDecodedFields(info, decoded)
                 renderScanResult(this@MainActivity, ui, state, info, reader)
-                advancedTools.refresh()
+                advancedTools.onCardRead()
             } catch (e: IOException) {
                 renderReadError(this@MainActivity, ui, state, e, reader)
             } catch (e: SecurityException) {

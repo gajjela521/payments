@@ -19,7 +19,7 @@ class EmvReader {
     val apduLog = mutableListOf<String>()
     val structuredLogs = mutableListOf<ApduEntry>()
 
-    fun read(iso: IsoDep, tag: Tag? = null): CardInfo {
+    fun read(iso: IsoDep, tag: Tag? = null, preferredAidHex: String? = null): CardInfo {
         val startMs = System.currentTimeMillis()
         val info = CardInfo()
         val session = IsoSession(iso, apduLog, structuredLogs)
@@ -31,10 +31,7 @@ class EmvReader {
             val parsedApps = discoverApplications(session, info)
             if (parsedApps.isEmpty()) return info
 
-            val selectedIndex = parsedApps.indices.minByOrNull { idx ->
-                val p = parsedApps[idx].second.priority
-                if (p == null || p == 0) Int.MAX_VALUE else p
-            } ?: 0
+            val selectedIndex = selectPreferredAppIndex(parsedApps, preferredAidHex)
             val primaryAidBytes = parsedApps[selectedIndex].first
             val primaryAppMeta = parsedApps[selectedIndex].second
             info.appPriority = primaryAppMeta.priority?.toString()
@@ -56,6 +53,21 @@ class EmvReader {
         }
         return info
     }
+}
+
+internal fun selectPreferredAppIndex(
+    apps: List<Pair<ByteArray, PpseApp>>,
+    preferredAidHex: String?
+): Int {
+    val target = preferredAidHex?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+    if (target != null) {
+        val matched = apps.indexOfFirst { it.second.aid.equals(target, ignoreCase = true) }
+        if (matched >= 0) return matched
+    }
+    return apps.indices.minByOrNull { idx ->
+        val p = apps[idx].second.priority
+        if (p == null || p == 0) Int.MAX_VALUE else p
+    } ?: 0
 }
 
 private fun discoverApplications(session: IsoSession, info: CardInfo): List<Pair<ByteArray, PpseApp>> {

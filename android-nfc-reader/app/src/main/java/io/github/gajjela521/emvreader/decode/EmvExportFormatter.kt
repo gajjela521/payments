@@ -2,6 +2,10 @@ package io.github.gajjela521.emvreader.decode
 
 import io.github.gajjela521.emvreader.emv.ApduEntry
 import io.github.gajjela521.emvreader.emv.CardInfo
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Exports redacted session snapshots as structured JSON or CSV APDU traces.
@@ -12,6 +16,7 @@ object EmvExportFormatter {
     fun toRedactedJson(snapshot: CardSessionSnapshot, info: CardInfo? = null): String = buildString {
         val latency = ApduLatencyStats.compute(snapshot.apdus)
         appendLine("{")
+        appendField(this, "exportedAt", formatIsoUtc(System.currentTimeMillis()))
         appendField(this, "label", snapshot.label)
         appendField(this, "aid", snapshot.aid)
         appendField(this, "maskedPan", snapshot.maskedPan)
@@ -29,6 +34,8 @@ object EmvExportFormatter {
             val oda = EmvOdaInspector.inspect(info)
             appendStringArray(this, "odaModes", oda.supportedModes)
             appendStringArray(this, "odaMissingTags", oda.missingTags)
+            val txLogs = EmvTxLogDecoder.decode(info.txLogFormatHex, info.txLogRecords).map { it.summary() }
+            appendStringArray(this, "txLogEntries", txLogs)
         }
         if (latency != null) {
             appendField(this, "latencyMedianMs", latency.medianMs)
@@ -101,5 +108,11 @@ object EmvExportFormatter {
                 else -> append(ch)
             }
         }
+    }
+
+    private fun formatIsoUtc(timestampMs: Long): String {
+        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        fmt.timeZone = TimeZone.getTimeZone("UTC")
+        return fmt.format(Date(timestampMs))
     }
 }
