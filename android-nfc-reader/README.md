@@ -29,6 +29,22 @@ Use it on **cards you own or are authorized to test.**
   (generate + verify + reject forgeries) lives in the issuer simulator, where you hold
   the keys legitimately.
 
+## Fob Inspector
+
+Open **Fob Inspector** from the home screen and tap an access fob or card to see:
+
+- its chip family (MIFARE Classic, DESFire EV0-EV3, Plus, Ultralight, NTAG, ISO 15693, FeliCa)
+  and how certain the identification is;
+- a chip-strength rating with the reason, plus ID type, maker, and memory size where available;
+- whether you have saved it before. Exports: one report as JSON, or the saved list as CSV.
+
+It uses only public discovery data and the unauthenticated `GET_VERSION` command. It never
+tries keys, reads protected memory, writes, copies, or emulates a fob. IDs are masked by
+default; saved fobs are matched by a keyed hash, and full IDs are never stored or exported.
+
+Limits: phones cannot read 125 kHz fobs, and the rating describes the chip, not how the lock
+is configured.
+
 ## Build & run
 
 Easiest path:
@@ -60,6 +76,7 @@ Layered, single-responsibility modules under `io.github.gajjela521.emvreader`:
 | `util` | Reusable helpers: `HexUtils` (overloaded `toHex`, `fromHex`, `maskPan`), `Apdu` (command builder + status-word parsing) |
 | `emv` | `EmvReader` (serial APDU read), `Tlv` (BER-TLV parse + flatten), `EmvDecodingService` (concurrent field decode) |
 | `decode` | `EmvBitfieldDecoder` (AIP, AUC, TVR/IAC, CVM, CTQ/TTQ, service code) + `EmvTagDictionary` |
+| `fob` | Access-fob identification, private inventory, and exports |
 | `ui` | `ExpandableSection`, `DecodedFieldRenderer` |
 
 ### Concurrency model

@@ -63,6 +63,15 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenFobInspector"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:text="@string/fob_title"
+            android:textAllCaps="false" />
+
         <!-- Session Tap History Strip -->
         <HorizontalScrollView
             android:id="@+id/sessionHistoryScroll"

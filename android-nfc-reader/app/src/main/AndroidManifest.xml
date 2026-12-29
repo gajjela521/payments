@@ -18,5 +18,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.FobInspectorActivity"
+            android:exported="false"
+            android:label="@string/fob_title"
+            android:parentActivityName=".MainActivity" />
     </application>
 </manifest>

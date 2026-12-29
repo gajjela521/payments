@@ -9,4 +9,31 @@
     <string name="hero_body_nfc_off">Enable NFC in Android Settings to read contactless EMV cards.</string>
     <string name="hero_title_no_nfc">NFC Not Available</string>
     <string name="hero_body_no_nfc">This device does not include an NFC radio.</string>
+
+    <string name="fob_title">Fob Inspector</string>
+    <string name="fob_subtitle">Identify access fobs and cards</string>
+    <string name="fob_back">‹ Card reader</string>
+    <string name="fob_ready_title">Hold Fob Near Back</string>
+    <string name="fob_ready_body">Nothing happens? Older 125 kHz fobs cannot be read by any phone.</string>
+    <string name="fob_scanned_title">Fob Identified</string>
+    <string name="fob_scanned_body">Tap another fob at any time.</string>
+    <string name="fob_open_nfc_settings">Open NFC Settings</string>
+    <string name="fob_nfc_off_body">Turn on NFC in Android Settings to scan fobs.</string>
+    <string name="fob_save">Save fob</string>
+    <string name="fob_rename">Rename</string>
+    <string name="fob_show_id">Show ID</string>
+    <string name="fob_hide_id">Hide ID</string>
+    <string name="fob_share">Share report</string>
+    <string name="fob_export_csv">Export CSV</string>
+    <string name="fob_name_hint">Name, such as Front door</string>
+    <string name="fob_cancel">Cancel</string>
+    <string name="fob_delete">Delete</string>
+    <string name="fob_delete_title">Delete “%1$s”?</string>
+    <string name="fob_delete_body">This removes its name and scan history from this phone. The fob itself is not changed.</string>
+    <string name="fob_random_id">This fob changes its ID on every tap, so it cannot be saved.</string>
+    <string name="fob_storage_error">Could not access saved fobs on this phone.</string>
+    <string name="fob_saved_as">Saved as %1$s · Scans: %2$d</string>
+    <string name="fob_inventory_title">Saved Fobs (%1$d)</string>
+    <string name="fob_inventory_empty">Save a scanned fob to recognise it next time. Its full ID is never stored.</string>
+    <string name="fob_rating_line">%1$s · %2$s</string>
 </resources>
