@@ -98,4 +98,32 @@ class EmvFieldExtractorTest {
         assertEquals("201", info.serviceCode)
         assertNotNull(info.decodedFields.firstOrNull { it.tag == "5F30" })
     }
+
+    @Test fun extracts_iso8859_name_standalone_5f30_extra_tags_and_track1_fallbacks() {
+        val info = CardInfo()
+        val nodes = listOf(
+            Tlv("9F11", HexUtils.fromHex("01")),
+            Tlv("5F20", "MÜLLER/HANS".toByteArray(Charsets.ISO_8859_1)),
+            Tlv("5F30", HexUtils.fromHex("0221")),
+            Tlv("5F50", "https://issuer.example".toByteArray(Charsets.ISO_8859_1)),
+            Tlv("9F44", HexUtils.fromHex("02")),
+            Tlv("8D", HexUtils.fromHex("9F0206")),
+            Tlv("9F5D", HexUtils.fromHex("000000010000")),
+            Tlv("9F14", HexUtils.fromHex("01")),
+            Tlv("9F23", HexUtils.fromHex("05")),
+            Tlv("56", "B4000000000000002^MÜLLER/HANS^3011201".toByteArray(Charsets.ISO_8859_1))
+        )
+        EmvFieldExtractor.extractFieldsFromNodes("SFI 1 #1", nodes, info)
+
+        assertEquals(1, info.issuerCodeTableIndex)
+        assertEquals("MÜLLER/HANS", info.name)
+        assertEquals("221", info.serviceCode)
+        assertEquals("https://issuer.example", info.issuerUrl)
+        assertEquals(2, info.currencyExponent)
+        assertEquals(1, info.cdol2Items.size)
+        assertEquals("100.00", info.offlineSpendingAmount)
+        assertEquals(1, info.lowerOfflineLimit)
+        assertEquals(5, info.upperOfflineLimit)
+        assertEquals("3011", info.expiry)
+    }
 }

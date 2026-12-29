@@ -40,4 +40,20 @@ class EmvTagDictionaryAndPreviewerTest {
         assertEquals("1234", EmvTagPreviewer.preview("57", HexUtils.fromHex("1234")))
         assertEquals(0x0102, EmvTagPreviewer.bytesToInt(byteArrayOf(0x01, 0x02)))
     }
+
+    @Test fun previewer_decodes_extended_real_emv_tags() {
+        assertEquals(
+            "https://example.com",
+            EmvTagPreviewer.preview("5F50", "https://example.com".toByteArray(Charsets.ISO_8859_1))
+        )
+        assertEquals("Table 1 (ISO-8859-1)", EmvTagPreviewer.preview("9F11", HexUtils.fromHex("01")))
+        assertEquals("2 decimal place(s)", EmvTagPreviewer.preview("9F44", HexUtils.fromHex("02")))
+        assertTrue(EmvTagPreviewer.preview("9F4A", HexUtils.fromHex("82")).contains("AIP"))
+        assertEquals("SFI 11, max 10 records", EmvTagPreviewer.preview("9F4D", HexUtils.fromHex("0B0A")))
+        assertTrue(EmvTagPreviewer.preview("9F5D", HexUtils.fromHex("000000005000")).startsWith("50.00"))
+        assertTrue(EmvTagPreviewer.preview("5F30", HexUtils.fromHex("0201")).contains("International"))
+        assertTrue(EmvTagPreviewer.preview("9F10", HexUtils.fromHex("06010A03A00000")).contains("CVN"))
+        assertTrue(EmvTagPreviewer.preview("9F6C", HexUtils.fromHex("0080")).contains("Consumer device CVM"))
+        assertTrue(EmvTagPreviewer.preview("9F66", HexUtils.fromHex("20000000")).contains("qVSDC"))
+    }
 }

@@ -53,6 +53,12 @@ internal object EmvRecordScanner {
         probeGetData(session, 0x9F, 0x17, "GET PIN TRIES (9F17)", info)
         probeGetData(session, 0x9F, 0x13, "GET LAST ONLINE ATC (9F13)", info)
         probeGetData(session, 0x9F, 0x7F, "GET CPLC (9F7F)", info)
+        probeGetData(session, 0x9F, 0x5D, "GET AOSA (9F5D)", info)
+        probeGetData(session, 0x9F, 0x14, "GET LCOL (9F14)", info)
+        probeGetData(session, 0x9F, 0x23, "GET UCOL (9F23)", info)
+        if (info.issuerCodeTableIndex == null) probeGetData(session, 0x9F, 0x11, "GET CODE TABLE (9F11)", info)
+        if (info.currencyExponent == null) probeGetData(session, 0x9F, 0x44, "GET CURR EXP (9F44)", info)
+        if (info.issuerUrl == null) probeGetData(session, 0x5F, 0x50, "GET ISSUER URL (5F50)", info)
         if (needsNameProbe(info)) {
             probeGetData(session, 0x5F, 0x20, "GET NAME (5F20)", info)
             probeGetData(session, 0x9F, 0x0B, "GET EXT NAME (9F0B)", info)
@@ -164,9 +170,12 @@ private fun readTransactionLog(session: IsoSession, logSfi: Int, maxCount: Int, 
 }
 
 private fun probeGetData(session: IsoSession, p1: Int, p2: Int, label: String, info: CardInfo): ByteArray? {
-    // EMV proprietary GET DATA uses CLA=0x80 (e.g. 9F36 ATC, 9F17 PIN try, 9F7F CPLC)
-    val cmd = Apdu.command(0x80, Apdu.INS_GET_DATA, p1, p2, ByteArray(0))
-    val resp = session.transceiveOrNull(label, cmd) ?: return null
+    // EMV proprietary GET DATA uses CLA=0x80; fall back to CLA=0x00 if card returns 6E00.
+    val cmd80 = Apdu.command(0x80, Apdu.INS_GET_DATA, p1, p2, ByteArray(0))
+    var resp = session.transceiveOrNull(label, cmd80) ?: return null
+    if (statusWordHex(resp) == "6E00") {
+        resp = session.transceiveOrNull("$label (CLA=00)", Apdu.getData(p1, p2)) ?: return null
+    }
     if (!Apdu.isSuccess(resp)) return null
     val body = Apdu.body(resp)
     if (body.isEmpty()) return null

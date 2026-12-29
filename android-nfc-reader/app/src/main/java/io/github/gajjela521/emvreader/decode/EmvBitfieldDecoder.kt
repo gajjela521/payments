@@ -223,19 +223,36 @@ object EmvBitfieldDecoder {
         return out.ifEmpty { listOf("No flags set") }
     }
 
-    // ---- Issuer Application Data (tag 9F10) — issuer/scheme specific, light view ----
+    // ---- Issuer Application Data (tag 9F10) — issuer/scheme specific detail ----
     fun decodeIad(v: ByteArray): List<String> {
         if (v.isEmpty()) return listOf("(empty)")
-        val out = mutableListOf("Length: ${v.size} bytes (issuer-discretionary)")
-        val first = v[0].toInt() and 0xFF
+        val out = mutableListOf("Length: ${v.size} bytes")
+        val b0 = v[0].toInt() and 0xFF
+        val b1 = if (v.size >= 2) v[1].toInt() and 0xFF else -1
         when {
-            first == 0x06 && v.size >= 2 ->
-                out += "Looks like Visa format; CVN (cryptogram version) = 0x%02X".format(v[1].toInt() and 0xFF)
-            first == 0x0F || first == 0x1F ->
-                out += "Looks like Visa format 2"
-            first == 0x01 && v.size >= 2 && (v[1].toInt() and 0xFF) == 0x10 ->
-                out += "Looks like Mastercard format (0110)"
-            else -> out += "Unrecognised issuer format — shown as raw hex"
+            b0 == 0x06 && v.size >= 3 -> {
+                out += "Format: Visa (Format 1)"
+                out += "DKI (key index): 0x%02X".format(b1)
+                out += "CVN (cryptogram version): 0x%02X".format(v[2].toInt() and 0xFF)
+                if (v.size >= 7) {
+                    out += "CVR: ${HexUtils.toHex(v.copyOfRange(3, 7), ' ')}"
+                }
+            }
+            (b0 == 0x0F || b0 == 0x1F) && v.size >= 2 -> {
+                out += "Format: Visa (Format 2)"
+                out += "CVN: 0x%02X".format(b1)
+            }
+            b0 == 0x01 && b1 == 0x10 && v.size >= 2 -> {
+                out += "Format: Mastercard (0110)"
+                if (v.size >= 4) {
+                    out += "DKI: 0x%02X · CVN: 0x%02X".format(v[2].toInt() and 0xFF, v[3].toInt() and 0xFF)
+                }
+            }
+            v.size == 18 || v.size == 26 || v.size == 32 -> {
+                out += "Scheme-specific IAD (possible Mastercard M/Chip)"
+                out += "Lead bytes: ${HexUtils.toHex(v.copyOfRange(0, minOf(4, v.size)), ' ')}"
+            }
+            else -> out += "Raw: ${HexUtils.toHex(v, ' ')}"
         }
         return out
     }
@@ -281,18 +298,28 @@ object EmvBitfieldDecoder {
         return listOf("Interchange: $d1", "Authorization: $d2", "Allowed services: $d3")
     }
 
-    // ---- Form Factor Indicator (tag 9F6E) — scheme-specific, light view ----
+    // ---- Form Factor Indicator (tag 9F6E) — scheme-specific detail ----
     fun decodeFormFactor(v: ByteArray): List<String> {
         if (v.isEmpty()) return listOf("(empty)")
-        val ff = (v[0].toInt() and 0xF0) ushr 4
-        val factor = when (ff) {
-            0x0 -> "Card"
-            0x1 -> "Mini card"
-            0x2 -> "Non-card form factor (fob, wearable)"
-            0x3 -> "Mobile phone/device"
-            else -> "Form factor code 0x%X".format(ff)
+        val b0 = v[0].toInt() and 0xFF
+        val version = (b0 and 0xE0) ushr 5
+        val ff = b0 and 0x1F
+        val factor = when {
+            (b0 and 0xF0) ushr 4 == 0x0 -> "Card"
+            (b0 and 0xF0) ushr 4 == 0x1 -> "Mini card"
+            (b0 and 0xF0) ushr 4 == 0x2 -> "Non-card form factor (fob, wearable)"
+            (b0 and 0xF0) ushr 4 == 0x3 -> "Mobile phone/device"
+            else -> "Form factor code 0x%02X (v%d, type 0x%X)".format(b0, version, ff)
         }
-        return listOf(factor, "Raw: ${HexUtils.toHex(v, ' ')} (scheme-specific detail)")
+        val out = mutableListOf(factor)
+        if (v.size >= 2) {
+            val b1 = v[1].toInt() and 0xFF
+            if ((b1 and 0x80) != 0) out += "Passcode / CDCVM capable device"
+            if ((b1 and 0x40) != 0) out += "Signature / alternative CVM supported"
+            if ((b1 and 0x20) != 0) out += "Express / transit-capable"
+        }
+        out += "Raw: ${HexUtils.toHex(v, ' ')}"
+        return out
     }
 }
 

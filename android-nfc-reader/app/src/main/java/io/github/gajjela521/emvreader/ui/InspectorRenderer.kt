@@ -8,10 +8,15 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import androidx.core.content.ContextCompat
 import io.github.gajjela521.emvreader.R
+import io.github.gajjela521.emvreader.decode.EmvBitfieldDecoder
 import io.github.gajjela521.emvreader.decode.EmvForensicsEngine
+import io.github.gajjela521.emvreader.decode.EmvTagDictionary
+import io.github.gajjela521.emvreader.decode.EmvTextDecoder
+import io.github.gajjela521.emvreader.decode.EmvTxLogDecoder
 import io.github.gajjela521.emvreader.decode.SecurityAuditReport
 import io.github.gajjela521.emvreader.emv.ApduEntry
 import io.github.gajjela521.emvreader.emv.CardInfo
+import io.github.gajjela521.emvreader.util.HexUtils
 
 /**
  * Formats color-coded Spannable reports for RF link, card capabilities,
@@ -220,8 +225,16 @@ private fun appendCountersAndFlags(
         info.atcCounter?.let { add("ATC=$it") }
         info.pinTryCounter?.let { add("PIN Tries Left=$it") }
         info.lastOnlineAtc?.let { add("Last Online ATC=$it") }
+        info.lowerOfflineLimit?.let { add("LCOL=$it") }
+        info.upperOfflineLimit?.let { add("UCOL=$it") }
     }
     if (counters.isNotEmpty()) appendKvLine(sb, "Chip Counters", counters.joinToString(" · "), primary, secondary)
+    info.offlineSpendingAmount?.let { appendKvLine(sb, "Offline Spend Amt (9F5D)", it, primary, secondary) }
+    info.issuerCodeTableIndex?.let {
+        appendKvLine(sb, "Code Table (9F11)", "Table $it (${EmvTextDecoder.charsetName(it)})", primary, secondary)
+    }
+    info.currencyExponent?.let { appendKvLine(sb, "Currency Exp (9F44)", "$it decimal place(s)", primary, secondary) }
+    info.issuerUrl?.let { appendKvLine(sb, "Issuer URL (5F50)", it, primary, secondary) }
     info.formFactor?.let { appendKvLine(sb, "Form Factor (9F6E)", it, primary, secondary) }
     if (info.aipFlags.isNotEmpty()) appendKvLine(sb, "AIP (82)", info.aipFlags.joinToString(", "), primary, secondary)
     if (info.aflSummary.isNotEmpty()) {
@@ -233,6 +246,9 @@ private fun appendCountersAndFlags(
     }
     if (info.cdol1Items.isNotEmpty()) {
         appendKvLine(sb, "CDOL1 (8C)", info.cdol1Items.joinToString("\n  · ", "\n  · "), primary, secondary)
+    }
+    if (info.cdol2Items.isNotEmpty()) {
+        appendKvLine(sb, "CDOL2 (8D)", info.cdol2Items.joinToString("\n  · ", "\n  · "), primary, secondary)
     }
     if (info.cvmRules.isNotEmpty()) {
         appendKvLine(sb, "CVM Rules (8E)", info.cvmRules.joinToString("\n  · ", "\n  · "), primary, secondary)
@@ -255,8 +271,21 @@ private fun appendPkiAndLogs(
         info.ssadBytes?.let { add("SSAD ${it}B (Issuer key ${it * 8}-bit)") }
     }
     if (pkiParts.isNotEmpty()) appendKvLine(sb, "Offline PKI", pkiParts.joinToString(" · "), primary, secondary)
-    val dyn = listOfNotNull(info.iadHex?.let { "IAD=$it" }, info.ctqHex?.let { "CTQ=$it" })
-    if (dyn.isNotEmpty()) appendKvLine(sb, "Dynamic Data", dyn.joinToString(" · "), primary, secondary)
+    info.sdaTagList?.takeIf { it.length % 2 == 0 }?.let { raw ->
+        val names = HexUtils.fromHex(raw).joinToString(", ") { b ->
+            val t = HexUtils.toHex(b)
+            "$t (${EmvTagDictionary.name(t)})"
+        }
+        appendKvLine(sb, "SDA Tag List (9F4A)", names, primary, secondary)
+    }
+    info.iadHex?.takeIf { it.length % 2 == 0 }?.let { raw ->
+        val decoded = EmvBitfieldDecoder.decodeIad(HexUtils.fromHex(raw)).joinToString(" · ")
+        appendKvLine(sb, "IAD (9F10)", "$raw — $decoded", primary, secondary)
+    }
+    info.ctqHex?.takeIf { it.length % 2 == 0 }?.let { raw ->
+        val decoded = EmvBitfieldDecoder.decodeCtq(HexUtils.fromHex(raw)).joinToString(", ")
+        appendKvLine(sb, "CTQ (9F6C)", "$raw — $decoded", primary, secondary)
+    }
     val iac = listOfNotNull(
         info.iacDefault?.let { "Def=$it" },
         info.iacDenial?.let { "Den=$it" },
@@ -264,8 +293,9 @@ private fun appendPkiAndLogs(
     )
     if (iac.isNotEmpty()) appendKvLine(sb, "Issuer Action Codes", iac.joinToString(" "), primary, secondary)
     if (info.txLogRecords.isNotEmpty()) {
-        val joined = info.txLogRecords.joinToString("\n  · ", "\n  · ")
-        appendKvLine(sb, "On-Chip Tx Log (${info.txLogRecords.size})", joined, primary, secondary)
+        val entries = EmvTxLogDecoder.decode(info.txLogFormatHex, info.txLogRecords)
+        val joined = entries.joinToString("\n  · ", "\n  · ") { "#${it.index}: ${it.summary()}" }
+        appendKvLine(sb, "On-Chip Tx Log (${entries.size})", joined, primary, secondary)
     }
 }
 
